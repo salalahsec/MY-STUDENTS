@@ -1,985 +1,312 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>نظام التسجيل والمتابعة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ink: #0B1F5C;
-      --b1: #1B3A8C;
-      --b2: #2F5BD0;
-      --cream: #F6EFDF;
-      --card: #FFFBF1;
-      --line: #E3D8BE;
-      --gold: #B8892B;
-      --ok: #1E7A4E;
-      --no: #B23A2E;
-      --tx: #1d2540;
-      --mu: #6b6f86;
-      color-scheme: light;
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px)
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    [hidden] {
-      display: none !important
-    }
-
-    html {
-      height: 100%;
-      scroll-padding-top: env(safe-area-inset-top, 0px)
-    }
-
-    body {
-      margin: 0;
-      height: 100%;
-      background: var(--cream);
-      color: var(--tx);
-      font: 400 15px/1.6 'Cairo', Tahoma, sans-serif
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-      color: inherit
-    }
-
-    button {
-      cursor: pointer;
-      border: 0
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible {
-      outline: 3px solid var(--gold);
-      outline-offset: 1px
-    }
-
-    #app {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      max-width: 480px;
-      margin: auto;
-      background: var(--cream)
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      background: linear-gradient(135deg, var(--ink), var(--b2));
-      color: #fff
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800
-    }
-
-    header button {
-      background: rgba(255, 255, 255, .16);
-      color: #fff;
-      border-radius: 10px;
-      width: 38px;
-      height: 38px;
-      font-size: 18px
-    }
-
-    .acts {
-      display: flex;
-      gap: 10px;
-      padding: 12px 14px 4px
-    }
-
-    .acts button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 12px;
-      font-weight: 700
-    }
-
-    .b1 {
-      background: linear-gradient(135deg, var(--b1), var(--b2));
-      color: #fff
-    }
-
-    .b2 {
-      background: var(--card);
-      color: var(--b1);
-      border: 1.5px solid var(--b1) !important
-    }
-
-    main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 14px 16px
-    }
-
-    nav {
-      display: flex;
-      background: var(--card);
-      border-top: 1px solid var(--line)
-    }
-
-    nav button {
-      flex: 1;
-      padding: 11px 4px;
-      background: none;
-      color: var(--mu);
-      font-weight: 600;
-      border-top: 3px solid transparent
-    }
-
-    nav button.on {
-      color: var(--b1);
-      border-top-color: var(--gold);
-      font-weight: 800
-    }
-
-    .dn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 6px 0 10px
-    }
-
-    .dn button {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      font-size: 20px;
-      color: var(--b1)
-    }
-
-    .dn div {
-      flex: 1;
-      text-align: center;
-      font-weight: 800;
-      color: var(--ink)
-    }
-
-    .dn small {
-      display: block;
-      font-weight: 400;
-      color: var(--mu)
-    }
-
-    .rw,
-    .cd {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px
-    }
-
-    .rw {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-inline-start: 5px solid var(--b2)
-    }
-
-    .rw.d {
-      border-inline-start-color: var(--ok)
-    }
-
-    .rw.x {
-      border-inline-start-color: var(--no)
-    }
-
-    .rn {
-      flex: 1;
-      min-width: 0
-    }
-
-    .rn b {
-      font-size: 16px;
-      color: var(--ink)
-    }
-
-    .rn small {
-      display: block;
-      color: var(--mu);
-      font-size: 13px
-    }
-
-    .ra {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: flex-end
-    }
-
-    .ra button {
-      border-radius: 10px;
-      min-width: 42px;
-      height: 42px;
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff
-    }
-
-    .ok {
-      background: var(--ok)
-    }
-
-    .no {
-      background: var(--no)
-    }
-
-    .ra .mv,
-    .ic {
-      background: transparent;
-      color: var(--b1);
-      font-size: 13px !important;
-      border: 1px solid var(--line) !important;
-      min-width: 0 !important;
-      padding: 0 10px;
-      height: 34px !important
-    }
-
-    .chip {
-      padding: 2px 10px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff
-    }
-
-    .chip.d {
-      background: var(--ok)
-    }
-
-    .chip.x {
-      background: var(--no)
-    }
-
-    .bd {
-      display: inline-block;
-      background: var(--gold);
-      color: #fff;
-      border-radius: 99px;
-      padding: 0 9px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-inline-start: 6px
-    }
-
-    .bn {
-      width: 100%;
-      margin-bottom: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: #fff3d6;
-      color: #7a5600;
-      font-weight: 600;
-      border: 1px solid var(--gold)
-    }
-
-    .em {
-      text-align: center;
-      color: var(--mu);
-      padding: 30px 10px
-    }
-
-    .cd h3 {
-      margin: 0;
-      font-size: 16px;
-      color: var(--ink);
-      display: flex;
-      justify-content: space-between;
-      align-items: center
-    }
-
-    .cd .tg {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0
-    }
-
-    .cd .tg span {
-      background: #EAF0FF;
-      color: var(--b1);
-      border-radius: 8px;
-      padding: 1px 9px;
-      font-size: 13px
-    }
-
-    .cd .ib {
-      display: flex;
-      gap: 6px
-    }
-
-    .ic {
-      border-radius: 9px;
-      min-width: 36px;
-      font-size: 16px !important
-    }
-
-    .pb {
-      height: 8px;
-      border-radius: 9px;
-      background: #E8DFC6;
-      overflow: hidden;
-      margin-top: 6px
-    }
-
-    .pb i {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, var(--b1), var(--b2))
-    }
-
-    .tl {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 10px
-    }
-
-    .tl div {
-      flex: 1;
-      background: linear-gradient(135deg, var(--ink), var(--b2));
-      color: #fff;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center
-    }
-
-    .tl b {
-      font-size: 26px;
-      display: block;
-      line-height: 1.2
-    }
-
-    .ov {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 31, 92, .45);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 5
-    }
-
-    .sh {
-      background: var(--cream);
-      width: 100%;
-      max-width: 480px;
-      max-height: 92%;
-      display: flex;
-      flex-direction: column;
-      border-radius: 20px 20px 0 0;
-      padding-bottom: env(safe-area-inset-bottom, 0px)
-    }
-
-    .sh-h {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: linear-gradient(135deg, var(--ink), var(--b2));
-      color: #fff;
-      border-radius: 20px 20px 0 0
-    }
-
-    .sh-h button {
-      background: none;
-      color: #fff;
-      font-size: 20px
-    }
-
-    .sh-b {
-      padding: 14px;
-      overflow-y: auto
-    }
-
-    label.f {
-      display: block;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 10px 0 4px
-    }
-
-    input[type=text],
-    input[type=date],
-    input[type=time],
-    input[type=password],
-    select,
-    textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1.5px solid var(--line);
-      background: #fff
-    }
-
-    .dr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 5px 0
-    }
-
-    .dr label {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex: 1
-    }
-
-    .dr input[type=time] {
-      width: 130px
-    }
-
-    .dr input[type=checkbox] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--b1)
-    }
-
-    .full {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      font-weight: 700;
-      margin-top: 12px
-    }
-
-    .tb {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-      border-radius: 10px;
-      overflow: hidden;
-      font-size: 14px
-    }
-
-    .tb th {
-      background: var(--b1);
-      color: #fff;
-      padding: 6px 4px;
-      font-weight: 600
-    }
-
-    .tb td {
-      padding: 6px 4px;
-      text-align: center;
-      border-bottom: 1px solid var(--line)
-    }
-
-    .lock {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(160deg, var(--ink), var(--b2));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      z-index: 9
-    }
-
-    .lk {
-      background: var(--cream);
-      border-radius: 22px;
-      padding: 26px 22px;
-      width: 100%;
-      max-width: 340px;
-      text-align: center
-    }
-
-    .lk h2 {
-      margin: 0 0 4px;
-      color: var(--ink)
-    }
-
-    .lk p {
-      color: var(--mu);
-      margin: 0 0 14px
-    }
-
-    .lk input {
-      text-align: center;
-      font-size: 24px;
-      letter-spacing: 10px
-    }
-
-    #toast {
-      position: fixed;
-      bottom: 80px;
-      inset-inline: 0;
-      margin: auto;
-      width: fit-content;
-      max-width: 90%;
-      background: var(--ink);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 99px;
-      opacity: 0;
-      transition: opacity .2s;
-      z-index: 20;
-      pointer-events: none
-    }
-
-    #toast.s {
-      opacity: 1
-    }
-
-    body {
-      font-size: 14px
-    }
-
-    * {
-      border-radius: 0 !important;
-      box-shadow: none !important
-    }
-
-    header {
-      padding: 9px 12px
-    }
-
-    header h1 {
-      font-size: 15px
-    }
-
-    header button {
-      width: 32px;
-      height: 32px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center
-    }
-
-    .acts {
-      padding: 8px 12px 2px;
-      gap: 8px
-    }
-
-    .acts button {
-      padding: 7px;
-      font-size: 13px;
-      font-weight: 600
-    }
-
-    main {
-      padding: 8px 12px 12px
-    }
-
-    nav button {
-      padding: 9px 4px;
-      font-size: 13px
-    }
-
-    .dn button {
-      width: 34px;
-      height: 34px;
-      font-size: 17px
-    }
-
-    .dn div {
-      font-size: 14px
-    }
-
-    .rw,
-    .cd {
-      padding: 8px 10px;
-      margin-bottom: 6px
-    }
-
-    .rn b {
-      font-size: 14px
-    }
-
-    .ra button {
-      min-width: 34px;
-      height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center
-    }
-
-    .ra .mv {
-      height: 30px !important;
-      font-size: 12px !important
-    }
-
-    .ic {
-      min-width: 30px !important;
-      height: 30px !important;
-      padding: 0 !important;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center
-    }
-
-    svg {
-      display: block;
-      width: 16px;
-      height: 16px
-    }
-
-    .cd h3 {
-      font-size: 14px
-    }
-
-    .cd .tg span {
-      font-size: 12px;
-      padding: 0 7px
-    }
-
-    .bd {
-      font-size: 11px;
-      padding: 0 7px
-    }
-
-    .bn {
-      padding: 7px;
-      font-size: 13px
-    }
-
-    .tl b {
-      font-size: 20px
-    }
-
-    .tl div {
-      padding: 8px
-    }
-
-    .sh-h {
-      padding: 10px 14px
-    }
-
-    .sh-h button {
-      display: inline-flex
-    }
-
-    .sh-b {
-      padding: 12px
-    }
-
-    .full {
-      padding: 9px;
-      font-size: 14px
-    }
-
-    input,
-    select,
-    textarea {
-      font-size: 14px
-    }
-
-    .tb {
-      font-size: 13px
-    }
-
-    @media(min-width:900px) {
-      #app {
-        max-width: none
-      }
-
-      nav {
-        order: 1;
-        border-top: 0;
-        border-bottom: 1px solid var(--line);
-        padding: 0 16px;
-        justify-content: flex-start
-      }
-
-      nav button {
-        flex: 0 0 auto;
-        padding: 10px 28px;
-        border-top: 0;
-        border-bottom: 3px solid transparent
-      }
-
-      nav button.on {
-        border-bottom-color: var(--gold)
-      }
-
-      .acts {
-        order: 2;
-        padding: 10px 16px 2px;
-        justify-content: flex-start
-      }
-
-      .acts button {
-        flex: 0 0 auto;
-        padding: 7px 22px
-      }
-
-      main {
-        order: 3;
-        padding: 10px 16px 20px;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 10px;
-        align-content: start;
-        grid-auto-rows: min-content
-      }
-
-      main .dn,
-      main .bn,
-      main .em,
-      main .tl {
-        grid-column: 1/-1
-      }
-
-      main .dn {
-        max-width: 420px
-      }
-
-      main .rw,
-      main .cd {
-        margin-bottom: 0
-      }
-
-      .ov {
-        align-items: center
-      }
-
-      .sh {
-        max-width: 560px;
-        max-height: 88%
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام التسجيل والمتابعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1F5C;--b1:#1B3A8C;--b2:#2F5BD0;--cream:#F6EFDF;--card:#FFFBF1;--line:#E3D8BE;--gold:#B8892B;--ok:#1E7A4E;--no:#B23A2E;--tx:#1d2540;--mu:#6b6f86;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--cream);color:var(--tx);font:400 15px/1.6 'Cairo',Tahoma,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:auto;background:var(--cream)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(135deg,var(--ink),var(--b2));color:#fff}
+header h1{margin:0;font-size:18px;font-weight:800}
+header button{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;width:38px;height:38px;font-size:18px}
+.acts{display:flex;gap:10px;padding:12px 14px 4px}
+.acts button{flex:1;padding:10px;border-radius:12px;font-weight:700}
+.b1{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff}
+.b2{background:var(--card);color:var(--b1);border:1.5px solid var(--b1)!important}
+main{flex:1;overflow-y:auto;padding:10px 14px 16px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;padding:11px 4px;background:none;color:var(--mu);font-weight:600;border-top:3px solid transparent}
+nav button.on{color:var(--b1);border-top-color:var(--gold);font-weight:800}
+.dn{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.dn button{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px;color:var(--b1)}
+.dn div{flex:1;text-align:center;font-weight:800;color:var(--ink)}
+.dn small{display:block;font-weight:400;color:var(--mu)}
+.rw,.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.rw{display:flex;align-items:center;gap:10px;border-inline-start:5px solid var(--b2)}
+.rw.d{border-inline-start-color:var(--ok)}.rw.x{border-inline-start-color:var(--no)}
+.rn{flex:1;min-width:0}
+.rn b{font-size:16px;color:var(--ink)}
+.rn small{display:block;color:var(--mu);font-size:13px}
+.ra{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ra button{border-radius:10px;min-width:42px;height:42px;font-size:20px;font-weight:800;color:#fff}
+.ok{background:var(--ok)}.no{background:var(--no)}
+.ra .mv,.ic{background:transparent;color:var(--b1);font-size:13px!important;border:1px solid var(--line)!important;min-width:0!important;padding:0 10px;height:34px!important}
+.chip{padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}
+.chip.d{background:var(--ok)}.chip.x{background:var(--no)}
+.bd{display:inline-block;background:var(--gold);color:#fff;border-radius:99px;padding:0 9px;font-size:12px;font-weight:700;margin-inline-start:6px}
+.bn{width:100%;margin-bottom:10px;padding:10px;border-radius:12px;background:#fff3d6;color:#7a5600;font-weight:600;border:1px solid var(--gold)}
+.em{text-align:center;color:var(--mu);padding:30px 10px}
+.cd h3{margin:0;font-size:16px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.cd .tg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cd .tg span{background:#EAF0FF;color:var(--b1);border-radius:8px;padding:1px 9px;font-size:13px}
+.cd .ib{display:flex;gap:6px}
+.ic{border-radius:9px;min-width:36px;font-size:16px!important}
+.pb{height:8px;border-radius:9px;background:#E8DFC6;overflow:hidden;margin-top:6px}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--b1),var(--b2))}
+.tl{display:flex;gap:10px;margin-bottom:10px}
+.tl div{flex:1;background:linear-gradient(135deg,var(--ink),var(--b2));color:#fff;border-radius:14px;padding:12px;text-align:center}
+.tl b{font-size:26px;display:block;line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(11,31,92,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sh{background:var(--cream);width:100%;max-width:480px;max-height:92%;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sh-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(135deg,var(--ink),var(--b2));color:#fff;border-radius:20px 20px 0 0}
+.sh-h button{background:none;color:#fff;font-size:20px}
+.sh-b{padding:14px;overflow-y:auto}
+label.f{display:block;font-weight:600;color:var(--ink);margin:10px 0 4px}
+input[type=text],input[type=date],input[type=time],input[type=password],select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.dr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.dr label{display:flex;gap:8px;align-items:center;flex:1}.dr input[type=time]{width:130px}
+.dr input[type=checkbox]{width:20px;height:20px;accent-color:var(--b1)}
+.full{width:100%;padding:12px;border-radius:12px;font-weight:700;margin-top:12px}
+.tb{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}
+.tb th{background:var(--b1);color:#fff;padding:6px 4px;font-weight:600}
+.tb td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.lock{position:fixed;inset:0;background:linear-gradient(160deg,var(--ink),var(--b2));display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+.lk{background:var(--cream);border-radius:22px;padding:26px 22px;width:100%;max-width:340px;text-align:center}
+.lk h2{margin:0 0 4px;color:var(--ink)}.lk p{color:var(--mu);margin:0 0 14px}
+.lk input{text-align:center;font-size:24px;letter-spacing:10px}
+#toast{position:fixed;bottom:80px;inset-inline:0;margin:auto;width:fit-content;max-width:90%;background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+#toast.s{opacity:1}
+body{font-size:14px}
+*{border-radius:0!important;box-shadow:none!important}
+header{padding:9px 12px}header h1{font-size:15px}
+header button{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center}
+.acts{padding:8px 12px 2px;gap:8px}.acts button{padding:7px;font-size:13px;font-weight:600}
+main{padding:8px 12px 12px}
+nav button{padding:9px 4px;font-size:13px}
+.dn button{width:34px;height:34px;font-size:17px}.dn div{font-size:14px}
+.rw,.cd{padding:8px 10px;margin-bottom:6px}
+.rn b{font-size:14px}
+.ra button{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center}
+.ra .mv{height:30px!important;font-size:12px!important}
+.ic{min-width:30px!important;height:30px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+svg{display:block;width:16px;height:16px}
+.cd h3{font-size:14px}.cd .tg span{font-size:12px;padding:0 7px}
+.bd{font-size:11px;padding:0 7px}.bn{padding:7px;font-size:13px}
+.tl b{font-size:20px}.tl div{padding:8px}
+.sh-h{padding:10px 14px}.sh-h button{display:inline-flex}.sh-b{padding:12px}
+.full{padding:9px;font-size:14px}
+input,select,textarea{font-size:14px}
+.tb{font-size:13px}
+@media(min-width:900px){
+#app{max-width:none}
+nav{order:1;border-top:0;border-bottom:1px solid var(--line);padding:0 16px;justify-content:flex-start}
+nav button{flex:0 0 auto;padding:10px 28px;border-top:0;border-bottom:3px solid transparent}
+nav button.on{border-bottom-color:var(--gold)}
+.acts{order:2;padding:10px 16px 2px;justify-content:flex-start}
+.acts button{flex:0 0 auto;padding:7px 22px}
+main{order:3;padding:10px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-content:start;grid-auto-rows:min-content}
+main .dn,main .bn,main .em,main .tl{grid-column:1/-1}
+main .dn{max-width:420px}
+main .rw,main .cd{margin-bottom:0}
+.ov{align-items:center}.sh{max-width:560px;max-height:88%}
+}
+</style>
 </head>
-
 <body>
-  <div id="lock" class="lock"></div>
-  <div id="app" hidden>
-    <header>
-      <h1>نظام التسجيل والمتابعة</h1><button onclick="exitM()" aria-label="خروج وحفظ"><svg viewBox="0 0 24 24"
-          fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
-          aria-hidden="true">
-          <path d="M12 3v9" />
-          <path d="M7 6.5a7 7 0 1 0 10 0" />
-        </svg></button>
-    </header>
-    <div class="acts"><button class="b2" onclick="repM()">تقرير خاص</button><button class="b1" onclick="stuM()">+ إضافة
-        جديد</button></div>
-    <main id="main"></main>
-    <nav id="nav"></nav>
-  </div>
-  <div id="mod"></div>
-  <div id="toast"></div>
-  <script>
-    const $ = s => document.querySelector(s);
-    const A = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const DN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-    const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-    const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const pd = s => {const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d)};
-    const addD = (s, n) => {const d = pd(s); d.setDate(d.getDate() + n); return iso(d)};
-    const fD = s => {const d = pd(s); return A(d.getDate()) + ' ' + MN[d.getMonth()] + ' ' + A(d.getFullYear())};
-    const fT = t => {let [h, m] = t.split(':').map(Number); const p = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return A(h + ':' + String(m).padStart(2, '0')) + ' ' + p};
-    const today = () => iso(new Date());
-    const uid = () => Math.random().toString(36).slice(2, 9);
-    const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-    const I = {ok: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), no: ic('<path d="M6 6l12 12M18 6L6 18"/>'), ed: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), del: ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'), rp: ic('<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>')};
-    const norm = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    let S = {pin: '', students: [], lastBackup: null}, view = 'today', day = today(), DL = null;
-    try {const r = localStorage.getItem('tt1'); if (r) S = JSON.parse(r)} catch (e) { }
-    function save(m) {try {localStorage.setItem('tt1', JSON.stringify(S)); if (m) toast('تم الحفظ')} catch (e) {toast('تعذر الحفظ في المتصفح')} }
-    let tm; function toast(t) {const e = $('#toast'); e.textContent = t; e.className = 's'; clearTimeout(tm); tm = setTimeout(() => e.className = '', 2200)}
-    (async () => {try {DL = await window.claude.use('downloads')} catch (e) { } })();
-    async function dl(name, blob) {
-      if (DL) {try {await DL.save({filename: name, data: blob}); return true} catch (e) {return false} }
-      try {const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true} catch (e) {return false}
-    }
+<div id="lock" class="lock"></div>
+<div id="app" hidden>
+<header><h1>نظام التسجيل والمتابعة</h1><button onclick="exitM()" aria-label="خروج وحفظ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M7 6.5a7 7 0 1 0 10 0"/></svg></button></header>
+<div class="acts"><button class="b2" onclick="repM()">تقرير خاص</button><button class="b1" onclick="stuM()">+ إضافة جديد</button></div>
+<main id="main"></main>
+<nav id="nav"></nav>
+</div>
+<div id="mod"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const A=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const fD=s=>{const d=pd(s);return A(d.getDate())+' '+MN[d.getMonth()]+' '+A(d.getFullYear())};
+const fT=t=>{let[h,m]=t.split(':').map(Number);const p=h>=12?'م':'ص';h=h%12||12;return A(h+':'+String(m).padStart(2,'0'))+' '+p};
+const today=()=>iso(new Date());
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={ok:ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),no:ic('<path d="M6 6l12 12M18 6L6 18"/>'),ed:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),del:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),rp:ic('<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>')};
+const norm=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+let S={pin:'',students:[],lastBackup:null},view='today',day=today(),DL=null;
+try{const r=localStorage.getItem('tt1');if(r)S=JSON.parse(r)}catch(e){}
+function save(m){try{localStorage.setItem('tt1',JSON.stringify(S));if(m)toast('تم الحفظ')}catch(e){toast('تعذر الحفظ: '+(e&&e.name||'')+' - '+String(e&&e.message||'').slice(0,80),12000)}}
+let tm;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.className='s';clearTimeout(tm);tm=setTimeout(()=>e.className='',ms)}
+(async()=>{try{DL=await window.claude.use('downloads')}catch(e){}})();
+async function dl(name,blob){
+ if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){return false}}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}
+}
 
-    /* ---------- منطق الدورات ---------- */
-    function slots(days, from, n, skip) {const o = []; let d = from; for (let i = 0; i < 900 && o.length < n; i++, d = addD(d, 1)) {const x = days.find(k => k.d === pd(d).getDay()); if (x && !skip.has(d)) o.push({date: d, time: x.t})} return o}
-    const sessOf = (st, c) => st.sessions.filter(x => x.c === c);
-    const cmax = st => Math.max(0, ...st.sessions.map(x => x.c));
-    const doneOf = (st, c) => sessOf(st, c).filter(x => x.s === 'd').length;
-    function mkCourse(st, c, from, n = 8) {const skip = new Set(st.sessions.map(x => x.date)); slots(st.days, from, n, skip).forEach(s => st.sessions.push({id: uid(), c, date: s.date, time: s.time, s: 'p'}))}
-    function setS(st, se, ns) {
-      if (se.c < cmax(st)) {
-        if (st.sessions.some(x => x.c > se.c && x.s !== 'p')) {toast('بدأت الدورة التالية، لا يمكن التعديل'); return }
-        st.sessions = st.sessions.filter(x => x.c <= se.c)
-      }
-      se.s = ns; let cs = sessOf(st, se.c);
-      if (ns === 'x') {const ds = cs.filter(x => x.s !== 'x').map(x => x.date).concat(se.date).sort(); mkCourse(st, se.c, addD(ds[ds.length - 1], 1), 1)}
-      else {
-        let n = cs.filter(x => x.s !== 'x').length; const ps = cs.filter(x => x.s === 'p' && x !== se).sort((a, b) => b.date.localeCompare(a.date));
-        while (n > 8 && ps.length) {const r = ps.shift(); st.sessions = st.sessions.filter(x => x !== r); n--}
-      }
-      cs = sessOf(st, se.c);
-      if (cs.filter(x => x.s === 'd').length >= 8 && !cs.some(x => x.s === 'p')) {mkCourse(st, se.c + 1, addD(cs.map(x => x.date).sort().pop(), 1)); toast('اكتملت الدورة وبدأت دورة جديدة')}
-      save(); render();
-    }
-    const find = (a, b) => {const st = S.students.find(x => x.id === a); return [st, st && st.sessions.find(x => x.id === b)]};
-    function mk(a, b, ns) {const [st, se] = find(a, b); if (se) setS(st, se, ns)}
-    const badge = r => r === 1 ? '<span class="bd">آخر حصة</span>' : r === 2 ? '<span class="bd">آخر حصتين</span>' : '';
+/* ---------- منطق الدورات ---------- */
+function slots(days,from,n,skip){const o=[];let d=from;for(let i=0;i<900&&o.length<n;i++,d=addD(d,1)){const x=days.find(k=>k.d===pd(d).getDay());if(x&&!skip.has(d))o.push({date:d,time:x.t})}return o}
+const sessOf=(st,c)=>st.sessions.filter(x=>x.c===c);
+const cmax=st=>Math.max(0,...st.sessions.map(x=>x.c));
+const doneOf=(st,c)=>sessOf(st,c).filter(x=>x.s==='d').length;
+function mkCourse(st,c,from,n=8){const skip=new Set(st.sessions.map(x=>x.date));slots(st.days,from,n,skip).forEach(s=>st.sessions.push({id:uid(),c,date:s.date,time:s.time,s:'p'}))}
+function setS(st,se,ns){
+ if(se.c<cmax(st)){
+  if(st.sessions.some(x=>x.c>se.c&&x.s!=='p')){toast('بدأت الدورة التالية، لا يمكن التعديل');return}
+  st.sessions=st.sessions.filter(x=>x.c<=se.c)}
+ se.s=ns;let cs=sessOf(st,se.c);
+ if(ns==='x'){const ds=cs.filter(x=>x.s!=='x').map(x=>x.date).concat(se.date).sort();mkCourse(st,se.c,addD(ds[ds.length-1],1),1)}
+ else{let n=cs.filter(x=>x.s!=='x').length;const ps=cs.filter(x=>x.s==='p'&&x!==se).sort((a,b)=>b.date.localeCompare(a.date));
+  while(n>8&&ps.length){const r=ps.shift();st.sessions=st.sessions.filter(x=>x!==r);n--}}
+ cs=sessOf(st,se.c);
+ if(cs.filter(x=>x.s==='d').length>=8&&!cs.some(x=>x.s==='p')){mkCourse(st,se.c+1,addD(cs.map(x=>x.date).sort().pop(),1));toast('اكتملت الدورة وبدأت دورة جديدة')}
+ save();render();
+}
+const find=(a,b)=>{const st=S.students.find(x=>x.id===a);return[st,st&&st.sessions.find(x=>x.id===b)]};
+function mk(a,b,ns){const[st,se]=find(a,b);if(se)setS(st,se,ns)}
+const badge=r=>r===1?'<span class="bd">آخر حصة</span>':r===2?'<span class="bd">آخر حصتين</span>':'';
 
-    /* ---------- الواجهات ---------- */
-    function render() {
-      $('#nav').innerHTML = [['today', 'حصص اليوم'], ['stu', 'الطلاب'], ['rep', 'تقارير']].map(([k, t]) => `<button class="${view === k ? 'on' : ''}" onclick="view='${k}';render()">${t}</button>`).join('');
-      $('#main').innerHTML = view === 'today' ? vToday() : view === 'stu' ? vStu() : vRep();
-    }
-    function vToday() {
-      const t = today(), L = []; S.students.forEach(st => st.sessions.forEach(se => {if (se.date === day) L.push({st, se})}));
-      L.sort((a, b) => a.se.time.localeCompare(b.se.time));
-      let late = []; S.students.forEach(st => st.sessions.forEach(se => {if (se.s === 'p' && se.date < t) late.push(se.date)})); late.sort();
-      const d = pd(day);
-      let h = `<div class="dn">
-        <button onclick="gd(-1)" aria-label="اليوم السابق">-</button>
-        <div>${DN[d.getDay()]}<small>${fD(day)}${day === t ? ' ' : '- اليوم'}</small></div>
-        <button onclick="gd(1)" aria-label="اليوم التالي">+</button></div>`;
-      if (day !== t) h += `<button class="bn" onclick="day=today();render()">العودة إلى اليوم</button>`;
-      if (late.length && day === t) h += `<button class="bn" onclick="day='${late[0]}';render()">لديك ${A(late.length)} حصة سابقة غير مسجلة - اضغط للتسجيل</button>`;
-      if (!L.length) return h + `<div class="em">لا توجد حصص في هذا اليوم.<br>أضف طالبًا ليظهر جدوله هنا.</div>`;
-      return h + L.map(({st, se}) => {
-        const dn = doneOf(st, se.c), rm = Math.max(0, 8 - dn), a = `'${st.id}','${se.id}'`;
-        return `<div class="rw ${se.s}"><div class="rn"><b>${esc(st.name)}</b>${badge(rm)}</div><div class="ra">` +
-          (se.s === 'p' ? `<button class="ok" onclick="mk(${a},'d')" aria-label="أُخذت">${I.ok}</button><button class="no" onclick="mk(${a},'x')" aria-label="تأجلت">${I.no}</button><button class="mv" onclick="mvM(${a})">نقل</button>`
-            : `<span class="chip ${se.s}">${se.s === 'd' ? 'أُخذت' : 'تأجلت'}</span><button class="mv" onclick="mk(${a},'p')">تراجع</button>`) + `</div></div>`
-      }).join('');
-    }
-    function gd(n) {day = addD(day, n); render()}
-    function vStu() {
-      if (!S.students.length) return `<div class="em">لم تضف أي طالب بعد.<br>اضغط «إضافة جديد» للبدء.</div>`;
-      return S.students.map(st => {
-        const c = cmax(st), dn = doneOf(st, c), rm = 8 - dn;
-        return `<div class="cd"><h3><span>${esc(st.name)}${badge(rm)}</span><span class="ib"><button class="ic" onclick="stuM('${st.id}')" aria-label="تعديل">${I.ed}</button><button class="ic" onclick="delM('${st.id}')" aria-label="حذف">${I.del}</button><button class="ic" onclick="repM('${st.id}')" aria-label="تقرير">${I.rp}</button></span></h3>
-  <small style="color:var(--mu)">${esc(st.grade || '')} - الدورة ${A(c)}</small>
-  <div class="tg">${st.days.slice().sort((a, b) => (a.d + 1) % 7 - (b.d + 1) % 7).map(k => `<span>${DN[k.d]} ${fT(k.t)}</span>`).join('')}</div></div>`
-      }).join('');
-    }
-    function vRep() {
-      const t = today(); let n = 0; S.students.forEach(st => st.sessions.forEach(se => {if (se.date === t && se.s === 'p') n++}));
-      let h = `<div class="tl"><div><b>${A(S.students.length)}</b>طالب</div><div><b>${A(n)}</b>حصة متبقية اليوم</div></div>`;
-      if (!S.students.length) return h + `<div class="em">يظهر هنا تقرير موجز بعد إضافة الطلاب.</div>`;
-      return h + S.students.map(st => {
-        const c = cmax(st), dn = doneOf(st, c), nx = sessOf(st, c).filter(x => x.s === 'p').map(x => x.date).sort()[0];
-        return `<div class="cd"><h3><span>${esc(st.name)}${badge(8 - dn)}</span><span style="font-size:13px;font-weight:600;color:var(--b1)">${A(dn)} / ٨</span></h3><div class="pb"><i style="width:${dn / 8 * 100}%"></i></div>
-  <small style="color:var(--mu)">باقي ${A(8 - dn)} - الدورة ${A(c)}${nx ? ' - القادمة ' + fD(nx) : ''}</small></div>`
-      }).join('');
-    }
+/* ---------- الواجهات ---------- */
+function render(){
+ $('#nav').innerHTML=[['today','حصص اليوم'],['stu','الطلاب'],['rep','تقارير']].map(([k,t])=>`<button class="${view===k?'on':''}" onclick="view='${k}';render()">${t}</button>`).join('');
+ $('#main').innerHTML=view==='today'?vToday():view==='stu'?vStu():vRep();
+}
+function vToday(){
+ const t=today(),L=[];S.students.forEach(st=>st.sessions.forEach(se=>{if(se.date===day)L.push({st,se})}));
+ L.sort((a,b)=>a.se.time.localeCompare(b.se.time));
+ let late=[];S.students.forEach(st=>st.sessions.forEach(se=>{if(se.s==='p'&&se.date<t)late.push(se.date)}));late.sort();
+ const d=pd(day);
+ let h=`<div class="dn"><button onclick="gd(-1)" aria-label="اليوم السابق">›</button><div>${DN[d.getDay()]}<small>${fD(day)}${day===t?' - اليوم':''}</small></div><button onclick="gd(1)" aria-label="اليوم التالي">‹</button></div>`;
+ if(day!==t)h+=`<button class="bn" onclick="day=today();render()">العودة إلى اليوم</button>`;
+ if(late.length&&day===t)h+=`<button class="bn" onclick="day='${late[0]}';render()">لديك ${A(late.length)} حصة سابقة غير مسجلة - اضغط للتسجيل</button>`;
+ if(!L.length)return h+`<div class="em">لا توجد حصص في هذا اليوم.<br>أضف طالبًا ليظهر جدوله هنا.</div>`;
+ return h+L.map(({st,se})=>{const dn=doneOf(st,se.c),rm=Math.max(0,8-dn),a=`'${st.id}','${se.id}'`;
+  return `<div class="rw ${se.s}"><div class="rn"><b>${esc(st.name)}</b>${badge(rm)}</div><div class="ra">`+
+  (se.s==='p'?`<button class="ok" onclick="mk(${a},'d')" aria-label="أُخذت">${I.ok}</button><button class="no" onclick="mk(${a},'x')" aria-label="تأجلت">${I.no}</button><button class="mv" onclick="mvM(${a})">نقل</button>`
+  :`<span class="chip ${se.s}">${se.s==='d'?'أُخذت':'تأجلت'}</span><button class="mv" onclick="mk(${a},'p')">تراجع</button>`)+`</div></div>`}).join('');
+}
+function gd(n){day=addD(day,n);render()}
+function vStu(){
+ if(!S.students.length)return `<div class="em">لم تضف أي طالب بعد.<br>اضغط «إضافة جديد» للبدء.</div>`;
+ return S.students.map(st=>{const c=cmax(st),dn=doneOf(st,c),rm=8-dn;
+  return `<div class="cd"><h3><span>${esc(st.name)}${badge(rm)}</span><span class="ib"><button class="ic" onclick="stuM('${st.id}')" aria-label="تعديل">${I.ed}</button><button class="ic" onclick="delM('${st.id}')" aria-label="حذف">${I.del}</button><button class="ic" onclick="repM('${st.id}')" aria-label="تقرير">${I.rp}</button></span></h3>
+  <small style="color:var(--mu)">${esc(st.grade||'')} - الدورة ${A(c)}</small>
+  <div class="tg">${st.days.slice().sort((a,b)=>(a.d+1)%7-(b.d+1)%7).map(k=>`<span>${DN[k.d]} ${fT(k.t)}</span>`).join('')}</div></div>`}).join('');
+}
+function vRep(){
+ const t=today();let n=0;S.students.forEach(st=>st.sessions.forEach(se=>{if(se.date===t&&se.s==='p')n++}));
+ let h=`<div class="tl"><div><b>${A(S.students.length)}</b>طالب</div><div><b>${A(n)}</b>حصة متبقية اليوم</div></div>`;
+ if(!S.students.length)return h+`<div class="em">يظهر هنا تقرير موجز بعد إضافة الطلاب.</div>`;
+ return h+S.students.map(st=>{const c=cmax(st),dn=doneOf(st,c),nx=sessOf(st,c).filter(x=>x.s==='p').map(x=>x.date).sort()[0];
+  return `<div class="cd"><h3><span>${esc(st.name)}${badge(8-dn)}</span><span style="font-size:13px;font-weight:600;color:var(--b1)">${A(dn)} / ٨</span></h3><div class="pb"><i style="width:${dn/8*100}%"></i></div>
+  <small style="color:var(--mu)">باقي ${A(8-dn)} - الدورة ${A(c)}${nx?' - القادمة '+fD(nx):''}</small></div>`}).join('');
+}
 
-    /* ---------- النوافذ ---------- */
-    function modal(t, b) {$('#mod').innerHTML = `<div class="ov" onclick="if(event.target===this)cm()"><div class="sh" role="dialog" aria-label="${t}"><div class="sh-h"><b>${t}</b><button onclick="cm()" aria-label="إغلاق">${I.no}</button></div><div class="sh-b">${b}</div></div></div>`}
-    const cm = () => {$('#mod').innerHTML = ''};
-    const ORD = [6, 0, 1, 2, 3, 4, 5];
-    function stuM(id) {
-      const st = S.students.find(x => x.id === id) || {name: '', grade: '', days: []};
-      modal('إدارة تسجيل الطلاب', `<label class="f" for="nm">اسم الطالب</label><input type="text" id="nm" value="${esc(st.name)}">
+/* ---------- النوافذ ---------- */
+function modal(t,b){$('#mod').innerHTML=`<div class="ov" onclick="if(event.target===this)cm()"><div class="sh" role="dialog" aria-label="${t}"><div class="sh-h"><b>${t}</b><button onclick="cm()" aria-label="إغلاق">${I.no}</button></div><div class="sh-b">${b}</div></div></div>`}
+const cm=()=>{$('#mod').innerHTML=''};
+const ORD=[6,0,1,2,3,4,5];
+function stuM(id){
+ const st=S.students.find(x=>x.id===id)||{name:'',grade:'',days:[]};
+ modal('إدارة تسجيل الطلاب',`<label class="f" for="nm">اسم الطالب</label><input type="text" id="nm" value="${esc(st.name)}">
  <label class="f" for="gr">الصف</label><input type="text" id="gr" value="${esc(st.grade)}">
- <label class="f">المواعيد: اختر اليوم وأدخل الوقت</label>`+ ORD.map(i => {const k = st.days.find(x => x.d === i); return `<div class="dr"><label><input type="checkbox" id="dc${i}" ${k ? 'checked' : ''}> ${DN[i]}</label><input type="time" id="dt${i}" value="${k ? k.t : '16:00'}"></div>`}).join('') +
-        (id ? '' : `<label class="f" for="sd">تاريخ بداية الفترة</label><input type="date" id="sd" value="${today()}"><small style="color:var(--mu)">تُحسب أول حصة منه حتى تكتمل ٨ حصص.</small>`) +
-        `<button class="full b1" onclick="saveStu('${id || ''}')">حفظ</button>`);
-    }
-    function saveStu(id) {
-      const name = $('#nm').value.trim(), days = ORD.filter(i => $('#dc' + i).checked).map(i => ({d: i, t: $('#dt' + i).value || '16:00'}));
-      if (!name) return toast('أدخل اسم الطالب'); if (!days.length) return toast('اختر يومًا واحدًا على الأقل');
-      if (id) {
-        const st = S.students.find(x => x.id === id); st.name = name; st.grade = $('#gr').value.trim(); st.days = days;
-        const c = cmax(st), t = today(); st.sessions = st.sessions.filter(x => !(x.c === c && x.s === 'p' && x.date >= t));
-        const have = sessOf(st, c).filter(x => x.s !== 'x').length; if (have < 8) mkCourse(st, c, t, 8 - have);
-      } else {const st = {id: uid(), name, grade: $('#gr').value.trim(), days, sessions: []}; mkCourse(st, 1, $('#sd').value || today()); S.students.push(st)}
-      save(); cm(); render(); toast('تم الحفظ');
-    }
-    function delM(id) {const st = S.students.find(x => x.id === id); modal('حذف طالب', `<p>سيُحذف «${esc(st.name)}» مع كل سجلاته نهائيًا. هل أنت متأكد؟</p><button class="full no" style="color:#fff" onclick="delS('${id}')">حذف نهائي</button><button class="full b2" onclick="cm()">إلغاء</button>`)}
-    function delS(id) {S.students = S.students.filter(x => x.id !== id); save(); cm(); render()}
-    function mvM(a, b) {const [st, se] = find(a, b); modal('نقل الحصة', `<p>${esc(st.name)} - من ${fD(se.date)}</p><label class="f" for="md">التاريخ الجديد</label><input type="date" id="md" value="${se.date}"><label class="f" for="mt">الموعد</label><input type="time" id="mt" value="${se.time}"><button class="full b1" onclick="mvS('${a}','${b}')">نقل</button>`)}
-    function mvS(a, b) {const [st, se] = find(a, b); const d = $('#md').value; if (!d) return; se.date = d; se.time = $('#mt').value || se.time; save(); cm(); day = d; render(); toast('تم نقل الحصة')}
+ <label class="f">المواعيد: اختر اليوم وأدخل الوقت</label>`+ORD.map(i=>{const k=st.days.find(x=>x.d===i);return `<div class="dr"><label><input type="checkbox" id="dc${i}" ${k?'checked':''}> ${DN[i]}</label><input type="time" id="dt${i}" value="${k?k.t:'16:00'}"></div>`}).join('')+
+ (id?'':`<label class="f" for="sd">تاريخ بداية الفترة</label><input type="date" id="sd" value="${today()}"><small style="color:var(--mu)">تُحسب أول حصة منه حتى تكتمل ٨ حصص.</small>`)+
+ `<button class="full b1" onclick="saveStu('${id||''}')">حفظ</button>`);
+}
+function saveStu(id){
+ const name=$('#nm').value.trim(),days=ORD.filter(i=>$('#dc'+i).checked).map(i=>({d:i,t:$('#dt'+i).value||'16:00'}));
+ if(!name)return toast('أدخل اسم الطالب');if(!days.length)return toast('اختر يومًا واحدًا على الأقل');
+ if(id){const st=S.students.find(x=>x.id===id);st.name=name;st.grade=$('#gr').value.trim();st.days=days;
+  const c=cmax(st),t=today();st.sessions=st.sessions.filter(x=>!(x.c===c&&x.s==='p'&&x.date>=t));
+  const have=sessOf(st,c).filter(x=>x.s!=='x').length;if(have<8)mkCourse(st,c,t,8-have);
+ }else{const st={id:uid(),name,grade:$('#gr').value.trim(),days,sessions:[]};mkCourse(st,1,$('#sd').value||today());S.students.push(st)}
+ save();cm();render();toast('تم الحفظ');
+}
+function delM(id){const st=S.students.find(x=>x.id===id);modal('حذف طالب',`<p>سيُحذف «${esc(st.name)}» مع كل سجلاته نهائيًا. هل أنت متأكد؟</p><button class="full no" style="color:#fff" onclick="delS('${id}')">حذف نهائي</button><button class="full b2" onclick="cm()">إلغاء</button>`)}
+function delS(id){S.students=S.students.filter(x=>x.id!==id);save();cm();render()}
+function mvM(a,b){const[st,se]=find(a,b);modal('نقل الحصة',`<p>${esc(st.name)} - من ${fD(se.date)}</p><label class="f" for="md">التاريخ الجديد</label><input type="date" id="md" value="${se.date}"><label class="f" for="mt">الموعد</label><input type="time" id="mt" value="${se.time}"><button class="full b1" onclick="mvS('${a}','${b}')">نقل</button>`)}
+function mvS(a,b){const[st,se]=find(a,b);const d=$('#md').value;if(!d)return;se.date=d;se.time=$('#mt').value||se.time;save();cm();day=d;render();toast('تم نقل الحصة')}
 
-    /* ---------- التقرير الخاص ---------- */
-    let rS, rC = 'cur';
-    function repRows(st, cc) {const c = cmax(st); return st.sessions.filter(x => x.s !== 'p' && (cc === 'all' || x.c === (cc === 'cur' ? c : +cc))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))}
-    function repM(sid, cc) {
-      if (!S.students.length) return modal('تقرير خاص', '<div class="em">لا يوجد طلاب بعد.</div>');
-      rS = sid || rS || S.students[0].id; if (!S.students.find(x => x.id === rS)) rS = S.students[0].id; rC = cc || 'cur';
-      const st = S.students.find(x => x.id === rS), c = cmax(st), rows = repRows(st, rC);
-      let o = '<option value="cur"' + (rC === 'cur' ? ' selected' : '') + '>الدورة الحالية (' + A(c) + ')</option>';
-      for (let i = 1; i <= c; i++)o += `<option value="${i}" ${rC == i ? 'selected' : ''}>الدورة ${A(i)}</option>`;
-      o += `<option value="all" ${rC === 'all' ? 'selected' : ''}>كل السجل</option>`;
-      modal('تقرير خاص', `<label class="f" for="rs">الطالب</label><select id="rs" onchange="repM(this.value,'cur')">${S.students.map(s => `<option value="${s.id}" ${s.id === rS ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+/* ---------- التقرير الخاص ---------- */
+let rS,rC='cur';
+function repRows(st,cc){const c=cmax(st);return st.sessions.filter(x=>x.s!=='p'&&(cc==='all'||x.c===(cc==='cur'?c:+cc))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function repM(sid,cc){
+ if(!S.students.length)return modal('تقرير خاص','<div class="em">لا يوجد طلاب بعد.</div>');
+ rS=sid||rS||S.students[0].id;if(!S.students.find(x=>x.id===rS))rS=S.students[0].id;rC=cc||'cur';
+ const st=S.students.find(x=>x.id===rS),c=cmax(st),rows=repRows(st,rC);
+ let o='<option value="cur"'+(rC==='cur'?' selected':'')+'>الدورة الحالية ('+A(c)+')</option>';
+ for(let i=1;i<=c;i++)o+=`<option value="${i}" ${rC==i?'selected':''}>الدورة ${A(i)}</option>`;
+ o+=`<option value="all" ${rC==='all'?'selected':''}>كل السجل</option>`;
+ modal('تقرير خاص',`<label class="f" for="rs">الطالب</label><select id="rs" onchange="repM(this.value,'cur')">${S.students.map(s=>`<option value="${s.id}" ${s.id===rS?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
  <label class="f" for="rc">الدورة</label><select id="rc" onchange="repM(rS,this.value)">${o}</select>
  <div style="margin-top:12px"><table class="tb"><tr><th>#</th><th>اليوم</th><th>التاريخ</th><th>الموعد</th><th>الحالة</th></tr>`+
-        (rows.length ? rows.map((x, i) => `<tr><td>${A(i + 1)}</td><td>${DN[pd(x.date).getDay()]}</td><td>${fD(x.date)}</td><td>${fT(x.time)}</td><td style="color:var(--${x.s === 'd' ? 'ok' : 'no'});font-weight:700">${x.s === 'd' ? 'أُخذت' : 'تأجلت'}</td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--mu)">لا توجد حصص مسجلة بعد</td></tr>') +
-        `</table></div><button class="full b1" onclick="expImg()">تصدير التقرير كصورة</button><div id="pv"></div>`);
-    }
-    async function expImg() {try {await expImg2()} catch (e) {toast('خطأ: ' + e.message)} }
-    async function expImg2() {
-      const st = S.students.find(x => x.id === rS), rows = repRows(st, rC);
-      const lb = rC === 'all' ? 'كل السجل' : 'الدورة ' + A(rC === 'cur' ? cmax(st) : rC);
-      try {await document.fonts.load('700 28px Cairo')} catch (e) { }
-      const W = 720, rh = 54, H = 250 + rows.length * rh + 70, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-      x.fillStyle = '#F6EFDF'; x.fillRect(0, 0, W, H);
-      const g = x.createLinearGradient(0, 0, W, 170); g.addColorStop(0, '#0B1F5C'); g.addColorStop(1, '#2F5BD0'); x.fillStyle = g; x.fillRect(0, 0, W, 170);
-      x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 46px Cairo,Tahoma'; x.fillText(st.name, W / 2, 82);
-      x.font = '500 24px Cairo,Tahoma'; x.fillText(lb + ' - ' + fD(today()), W / 2, 130);
-      const cx = [650, 545, 380, 215, 85]; x.fillStyle = '#1B3A8C'; x.fillRect(20, 200, W - 40, 48); x.fillStyle = '#fff'; x.font = '700 22px Cairo,Tahoma';
-      ['#', 'اليوم', 'التاريخ', 'الموعد', 'الحالة'].forEach((t, i) => x.fillText(t, cx[i], 233));
-      rows.forEach((r, i) => {
-        const y = 248 + i * rh; x.fillStyle = i % 2 ? '#FFFBF1' : '#FFFFFF'; x.fillRect(20, y, W - 40, rh);
-        x.fillStyle = '#1d2540'; x.font = '500 21px Cairo,Tahoma';
-        [A(i + 1), DN[pd(r.date).getDay()], fD(r.date), fT(r.time)].forEach((t, k) => x.fillText(t, cx[k], y + 35));
-        x.fillStyle = r.s === 'd' ? '#1E7A4E' : '#B23A2E'; x.font = '700 21px Cairo,Tahoma'; x.fillText(r.s === 'd' ? 'أُخذت' : 'تأجلت', cx[4], y + 35)
-      });
-      const d = rows.filter(r => r.s === 'd').length; x.fillStyle = '#0B1F5C'; x.font = '700 24px Cairo,Tahoma';
-      x.fillText('المأخوذة: ' + A(d) + '   المؤجلة: ' + A(rows.length - d), W / 2, H - 24);
-      const url = c.toDataURL('image/png');
-      $('#pv').innerHTML = `<img src="${url}" alt="معاينة التقرير" style="width:100%;margin-top:12px;border-radius:10px;border:1px solid var(--line)"><small style="color:var(--mu)">إن لم يُحفظ تلقائيًا فاضغط مطولًا على الصورة لحفظها.</small>`;
-      $('#pv').scrollIntoView({behavior: 'smooth', block: 'end'});
-      c.toBlob(async b => {if (await dl('report-' + today() + '.png', b)) toast('تم تصدير الصورة'); else toast('اضغط مطولًا على الصورة لحفظها')});
-    }
+ (rows.length?rows.map((x,i)=>`<tr><td>${A(i+1)}</td><td>${DN[pd(x.date).getDay()]}</td><td>${fD(x.date)}</td><td>${fT(x.time)}</td><td style="color:var(--${x.s==='d'?'ok':'no'});font-weight:700">${x.s==='d'?'أُخذت':'تأجلت'}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--mu)">لا توجد حصص مسجلة بعد</td></tr>')+
+ `</table></div><button class="full b1" onclick="expImg()">تصدير التقرير كصورة</button><div id="pv"></div>`);
+}
+async function expImg(){try{await expImg2()}catch(e){toast('خطأ: '+e.message)}}
+async function expImg2(){
+ const st=S.students.find(x=>x.id===rS),rows=repRows(st,rC);
+ const lb=rC==='all'?'كل السجل':'الدورة '+A(rC==='cur'?cmax(st):rC);
+ try{await document.fonts.load('700 28px Cairo')}catch(e){}
+ const W=720,rh=54,H=250+rows.length*rh+70,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#F6EFDF';x.fillRect(0,0,W,H);
+ const g=x.createLinearGradient(0,0,W,170);g.addColorStop(0,'#0B1F5C');g.addColorStop(1,'#2F5BD0');x.fillStyle=g;x.fillRect(0,0,W,170);
+ x.direction='rtl';x.textAlign='center';x.fillStyle='#fff';x.font='800 46px Cairo,Tahoma';x.fillText(st.name,W/2,82);
+ x.font='500 24px Cairo,Tahoma';x.fillText(lb+' - '+fD(today()),W/2,130);
+ const cx=[650,545,380,215,85];x.fillStyle='#1B3A8C';x.fillRect(20,200,W-40,48);x.fillStyle='#fff';x.font='700 22px Cairo,Tahoma';
+ ['#','اليوم','التاريخ','الموعد','الحالة'].forEach((t,i)=>x.fillText(t,cx[i],233));
+ rows.forEach((r,i)=>{const y=248+i*rh;x.fillStyle=i%2?'#FFFBF1':'#FFFFFF';x.fillRect(20,y,W-40,rh);
+  x.fillStyle='#1d2540';x.font='500 21px Cairo,Tahoma';
+  [A(i+1),DN[pd(r.date).getDay()],fD(r.date),fT(r.time)].forEach((t,k)=>x.fillText(t,cx[k],y+35));
+  x.fillStyle=r.s==='d'?'#1E7A4E':'#B23A2E';x.font='700 21px Cairo,Tahoma';x.fillText(r.s==='d'?'أُخذت':'تأجلت',cx[4],y+35)});
+ const d=rows.filter(r=>r.s==='d').length;x.fillStyle='#0B1F5C';x.font='700 24px Cairo,Tahoma';
+ x.fillText('المأخوذة: '+A(d)+'   المؤجلة: '+A(rows.length-d),W/2,H-24);
+ const url=c.toDataURL('image/png');
+ $('#pv').innerHTML=`<img src="${url}" alt="معاينة التقرير" style="width:100%;margin-top:12px;border-radius:10px;border:1px solid var(--line)"><small style="color:var(--mu)">إن لم يُحفظ تلقائيًا فاضغط مطولًا على الصورة لحفظها.</small>`;
+ $('#pv').scrollIntoView({behavior:'smooth',block:'end'});
+ c.toBlob(async b=>{if(await dl('report-'+today()+'.png',b))toast('تم تصدير الصورة');else toast('اضغط مطولًا على الصورة لحفظها')});
+}
 
-    /* ---------- الخروج والنسخ الاحتياطي ---------- */
-    function exitM() {
-      const lb = S.lastBackup, old = !lb || (Date.now() - new Date(lb)) / 864e5 > 7;
-      modal('حفظ وخروج', `<p style="${old ? 'color:#7a5600;font-weight:600' : 'color:var(--mu)'}">${lb ? 'آخر نسخة احتياطية: ' + fD(lb) : 'لم تحفظ نسخة احتياطية بعد.'}${old ? '<br>يُنصح بحفظ نسخة قبل الخروج.' : ''}</p>
+/* ---------- الخروج والنسخ الاحتياطي ---------- */
+function exitM(){
+ const lb=S.lastBackup,old=!lb||(Date.now()-new Date(lb))/864e5>7;
+ modal('حفظ وخروج',`<p style="${old?'color:#7a5600;font-weight:600':'color:var(--mu)'}">${lb?'آخر نسخة احتياطية: '+fD(lb):'لم تحفظ نسخة احتياطية بعد.'}${old?'<br>يُنصح بحفظ نسخة قبل الخروج.':''}</p>
  <button class="full b1" onclick="save(1)">حفظ الآن</button>
  <button class="full b2" onclick="backup()">نسخة احتياطية (تصدير ملف)</button>
  <label class="full b2" style="display:block;text-align:center;cursor:pointer;border:1.5px solid var(--b1)">استعادة من نسخة<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label>
  <button class="full b2" onclick="pasteM()">استعادة من نص منسوخ</button>
  <button class="full no" style="color:#fff" onclick="logout()">تسجيل الخروج</button>`);
-    }
-    async function backup() {
-      const js = JSON.stringify(S); S.lastBackup = today(); save();
-      if (await dl('backup-' + today() + '.json', new Blob([js], {type: 'application/json'}))) return toast('تم تصدير النسخة');
-      modal('نسخة احتياطية', `<p>تعذر الحفظ التلقائي. استخدم أحد الزرين:</p><button class="full b1" onclick="shareBk()">مشاركة / حفظ كملف</button><button class="full b2" onclick="copyBk()">نسخ النص</button><textarea id="bk" rows="5" readonly onclick="this.select()">${esc(js)}</textarea>`);
-    }
-    function restore(f) {if (!f) return; const r = new FileReader(); r.onload = () => {try {const o = JSON.parse(r.result); if (!Array.isArray(o.students)) throw 0; S = o; save(); cm(); render(); toast('تمت الاستعادة')} catch (e) {toast('ملف غير صالح')} }; r.readAsText(f)}
-    async function shareBk() {const js = $('#bk').value; try {const f = new File([js], 'backup-' + today() + '.json', {type: 'application/json'}); if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else await navigator.share({title: 'نسخة احتياطية', text: js})} catch (e) {toast('تعذرت المشاركة، استخدم زر النسخ')} }
-    async function copyBk() {const t = $('#bk'); t.select(); try {await navigator.clipboard.writeText(t.value); toast('تم النسخ')} catch (e) {try {document.execCommand('copy'); toast('تم النسخ')} catch (_) {toast('حدد النص وانسخه يدويًا')} } }
-    function pasteM() {modal('استعادة من نص', `<p>الصق نص النسخة الاحتياطية هنا:</p><textarea id="pt" rows="8"></textarea><button class="full b1" onclick="restoreTxt()">استعادة</button>`)}
-    function restoreTxt() {try {const o = JSON.parse($('#pt').value.trim()); if (!Array.isArray(o.students)) throw 0; S = o; save(); cm(); render(); toast('تمت الاستعادة')} catch (e) {toast('النص غير صالح')} }
-    function logout() {save(); cm(); lockUI(); $('#app').hidden = true; toast('يمكنك الآن إغلاق التبويبة')}
+}
+async function backup(){
+ const js=JSON.stringify(S);S.lastBackup=today();save();
+ if(await dl('backup-'+today()+'.json',new Blob([js],{type:'application/json'})))return toast('تم تصدير النسخة');
+ modal('نسخة احتياطية',`<p>تعذر الحفظ التلقائي. استخدم أحد الزرين:</p><button class="full b1" onclick="shareBk()">مشاركة / حفظ كملف</button><button class="full b2" onclick="copyBk()">نسخ النص</button><textarea id="bk" rows="5" readonly onclick="this.select()">${esc(js)}</textarea>`);
+}
+function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.students))throw 0;S=o;save();cm();render();toast('تمت الاستعادة')}catch(e){toast('ملف غير صالح')}};r.readAsText(f)}
+async function shareBk(){const js=$('#bk').value;try{const f=new File([js],'backup-'+today()+'.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else await navigator.share({title:'نسخة احتياطية',text:js})}catch(e){toast('تعذرت المشاركة، استخدم زر النسخ')}}
+async function copyBk(){const t=$('#bk');t.select();try{await navigator.clipboard.writeText(t.value);toast('تم النسخ')}catch(e){try{document.execCommand('copy');toast('تم النسخ')}catch(_){toast('حدد النص وانسخه يدويًا')}}}
+function pasteM(){modal('استعادة من نص',`<p>الصق نص النسخة الاحتياطية هنا:</p><textarea id="pt" rows="8"></textarea><button class="full b1" onclick="restoreTxt()">استعادة</button>`)}
+function restoreTxt(){try{const o=JSON.parse($('#pt').value.trim());if(!Array.isArray(o.students))throw 0;S=o;save();cm();render();toast('تمت الاستعادة')}catch(e){toast('النص غير صالح')}}
+function logout(){save();cm();lockUI();$('#app').hidden=true;toast('يمكنك الآن إغلاق التبويبة')}
 
-    /* ---------- القفل ---------- */
-    function lockUI() {
-      const nw = !S.pin; $('#lock').hidden = false;
-      $('#lock').innerHTML = `<div class="lk"><h2>${nw ? 'مرحبًا' : 'نظام التسجيل والمتابعة'}</h2><p>${nw ? 'أنشئ رمز PIN من ٤ أرقام لقفل التطبيق' : 'أدخل رمز PIN للدخول'}</p><input type="password" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز PIN" onkeydown="if(event.key==='Enter')go()"><button class="full b1" onclick="go()">${nw ? 'إنشاء الرمز والدخول' : 'دخول'}</button></div>`;
-    }
-    function go() {
-      const p = norm($('#pin').value); if (!/^\d{4}$/.test(p)) return toast('أدخل ٤ أرقام');
-      if (!S.pin) {S.pin = btoa(p); save()} else if (btoa(p) !== S.pin) {$('#pin').value = ''; return toast('الرمز غير صحيح')}
-      $('#lock').hidden = true; $('#app').hidden = false; day = today(); render();
-    }
-    lockUI();
-  </script>
+/* ---------- القفل ---------- */
+function lockUI(){
+ const nw=!S.pin;$('#lock').hidden=false;
+ $('#lock').innerHTML=`<div class="lk"><h2>${nw?'مرحبًا':'نظام التسجيل والمتابعة'}</h2><p>${nw?'أنشئ رمز PIN من ٤ أرقام لقفل التطبيق':'أدخل رمز PIN للدخول'}</p><input type="password" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز PIN" onkeydown="if(event.key==='Enter')go()"><button class="full b1" onclick="go()">${nw?'إنشاء الرمز والدخول':'دخول'}</button></div>`;
+}
+function go(){
+ const p=norm($('#pin').value);if(!/^\d{4}$/.test(p))return toast('أدخل ٤ أرقام');
+ if(!S.pin){S.pin=btoa(p);save()}else if(btoa(p)!==S.pin){$('#pin').value='';return toast('الرمز غير صحيح')}
+ $('#lock').hidden=true;$('#app').hidden=false;day=today();render();
+}
+lockUI();
+(async()=>{let err='';try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){err='التخزين محظور: '+(e.name||'')+' - '+String(e.message||'').slice(0,60)}
+if(err){try{const q=await navigator.storage.estimate();err+=' | quota='+Math.round((q.quota||0)/1048576)+'MB usage='+Math.round((q.usage||0)/1048576)+'MB'}catch(e){}
+err+=' | cookies='+navigator.cookieEnabled+' | secure='+window.isSecureContext;
+const l=document.querySelector('.lk');if(l)l.insertAdjacentHTML('beforeend','<p dir="ltr" style="font-size:12px;color:#B23A2E;margin:10px 0 0;word-break:break-word">'+esc(err)+'</p>')}})();
+</script>
 </body>
-
 </html>
